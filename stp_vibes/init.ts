@@ -1,44 +1,68 @@
 import "base/base";
 import "base/entrypoints";
 import * as debug from "base/debug";
-import * as vis from "base/vis";
 import * as plot from "base/plot";
-
 import * as World from "base/world";
 import * as EntryPoints from "base/entrypoints";
-import { log } from "base/amun";
-import { MoveTo } from "stp_vibes/skills/moveto";
-import { Vector } from "base/vector";
-import { main as trainer } from "stp_vibes/trainerstub";
+import { DefensePressure } from "stp_vibes/tactics/DefensePressure";
+
+declare const amun: { log: (msg: string) => void };
+
+let defense: DefensePressure;
+
+function ensureDefense() {
+  if (!defense) {
+    defense = new DefensePressure({
+      numMarkers: 1,
+      ballCloseThresh: 0.35,      // posesión estricta
+      swapHysteresis: 0.05,
+      fallbackAlwaysBlock: true,   // acción incluso sin posesión clara
+      senseEnemyBallDist: 1.0,     // activa si rival ≤1m de la pelota
+      senseBallSpeed: 0.05,        // o si la pelota se mueve
+      skillParams: {
+        blockDistance: 0.35,
+        minSeparation: 0.20,
+        faceBall: true,
+        ourGoalAtPositiveX: false, // ponelo true si TU arco está en +x
+      }
+    });
+  }
+}
 
 function main(): boolean {
-	amun.log("UruBots")
-	//new MoveTo(World.FriendlyRobotsById[2]).run(new Vector(0,0), 0);
+  amun.log("UruBots - DefensePressure (MoveTo)");
 
-	//new Halt().run();
-	
-	//World.haltOwnRobots();
+  // (Opcional) test de 1.5s para verificar que llegan comandos
+  // Descomentar si el bot no se mueve:
+  /*
+  {
+    const ours: any[] = (World as any).FriendlyRobots ?? (World as any).OurRobots ?? [];
+    const t = (World as any).Time ?? 0;
+    if (ours[0] && t < 1.5) {
+      // Si tu MoveTo no empuja aún, esto asegura movimiento forward
+      ours[0].setControllerInput?.({ v_f: 0.5, v_s: 0.0, omega: 0.0 });
+      amun.log("test: r0 v_f=0.5 (1.5s)");
+    }
+  }
+  */
 
-	trainer()
+  ensureDefense();
+  defense.run();
 
-	return true;
+  return true;
 }
 
 EntryPoints.add("Demo", main);
 
 function wrapper(func: () => boolean): () => void {
-	function f() {
-		World.update();
-
-		func();
-
-		// Call this function to pass robot commands set during the strategy run back to amun
-		World.setRobotCommands();
-		// Clear the debug tree. Otherwise old output would pile up
-		debug.resetStack();
-		plot._plotAggregated();
-	}
-	return f;
+  function f() {
+    World.update();
+    func();
+    World.setRobotCommands();
+    debug.resetStack();
+    plot._plotAggregated();
+  }
+  return f;
 }
 
-export let scriptInfo = { name: "Demo Strategy", entrypoints: EntryPoints.get(wrapper) }
+export let scriptInfo = { name: "Urubots Defense Strategy", entrypoints: EntryPoints.get(wrapper) }
