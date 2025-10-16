@@ -1,6 +1,7 @@
 define(["require", "exports", "stp_vibes/skills/goalkeeper", "stp_vibes/skills/presionar", "stp_vibes/skills/defensa"], function (require, exports, goalkeeper_1, presionar_1, defensa_1) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
+    exports.defense = void 0;
     class defense {
         constructor(robots) {
             this.robots = robots;
@@ -23,6 +24,6 @@ define(["require", "exports", "stp_vibes/skills/goalkeeper", "stp_vibes/skills/p
                 new presionar_1.presionar(r4).run();
         }
     }
-    exports.default = defense;
+    exports.defense = defense;
 });
 //# sourceMappingURL=defense.js.map

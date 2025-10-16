@@ -16,7 +16,7 @@ define(["require", "exports", "base/world", "stp_vibes/tactics/defense", "stp_vi
             if (!ball)
                 return;
             const opponents = (_c = World.OpponentRobots) !== null && _c !== void 0 ? _c : [];
-            const R = 3.0;
+            const R = 0.5;
             const r2 = R * R;
             const rivalCerca = (_d = opponents === null || opponents === void 0 ? void 0 : opponents.some((opp) => {
                 if (!opp || opp.isVisible === false || !opp.pos)
@@ -30,7 +30,7 @@ define(["require", "exports", "base/world", "stp_vibes/tactics/defense", "stp_vi
                 this.defense.run();
             }
             else {
-                (_f = this.transition) !== null && _f !== void 0 ? _f : (this.transition = new transition_1.transition(robots));
+                (_f = this.transition) !== null && _f !== void 0 ? _f : (this.transition = new transition_1.transitionToDribbler(robots));
                 this.transition.run();
             }
         }

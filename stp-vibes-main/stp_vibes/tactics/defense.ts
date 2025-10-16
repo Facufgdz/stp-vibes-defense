@@ -5,7 +5,7 @@ import { Goalkeeping } from "stp_vibes/skills/goalkeeper";
 import { presionar } from "stp_vibes/skills/presionar";
 import { defensa } from "stp_vibes/skills/defensa";
 
-export default class defense {
+export class defense {
   constructor(private robots: FriendlyRobot[]) {}
 
   run() {

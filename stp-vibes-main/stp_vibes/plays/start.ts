@@ -1,12 +1,11 @@
-// stp_vibes/plays/start.ts
 import * as World from "base/world";
 import { FriendlyRobot } from "base/robot";
 import { defense } from "stp_vibes/tactics/defense";
-import { transition } from "stp_vibes/tactics/transition"; // <-- NUEVO
+import { transitionToDribbler } from "stp_vibes/tactics/transition"; // Corregimos la importación para que coincida con el nombre del archivo
 
 export class Start {
   private defense: defense | null = null;
-  private transition: transition | null = null; // <-- NUEVO
+  private transition: transitionToDribbler | null = null;
 
   run() {
     const robots: FriendlyRobot[] = (World as any).FriendlyRobots ?? [];
@@ -15,11 +14,11 @@ export class Start {
     const ball = (World as any).Ball?.pos;
     if (!ball) return;
 
-    // Oponentes del mundo RA (nombre típico en RA)
+    // Oponentes del mundo RA
     const opponents = (World as any).OpponentRobots ?? [];
 
     // ¿Algún rival a 3 m o menos de la pelota?
-    const R = 3.0;
+    const R = 0.5;
     const r2 = R * R;
     const rivalCerca = opponents?.some((opp: any) => {
       if (!opp || opp.isVisible === false || !opp.pos) return false;
@@ -29,12 +28,12 @@ export class Start {
     }) ?? false;
 
     if (rivalCerca) {
-      // DEFENSA
+      // Si hay un rival cerca de la pelota, activar la defensa
       this.defense ??= new defense(robots);
       this.defense.run();
     } else {
-      // TRANSICIÓN
-      this.transition ??= new transition(robots);
+      // Si no hay rivales cerca, activar la tactic de transición
+      this.transition ??= new transitionToDribbler(robots);
       this.transition.run();
     }
   }
